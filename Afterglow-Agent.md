@@ -20,18 +20,17 @@ From the extracted Afterglow directory use Node 20+, .NET 8 and Python 3 with Pl
 
 ```sh
 node Tests/player.cjs
-node Tests/movies.cjs
 dotnet run --project Tests/Dotnet/Offline.csproj
 python -m pip install playwright
 python -m playwright install chromium
 python Tests/browser.py
 ```
 
-If using installed Chromium, set AFTERGLOW_CHROMIUM to its executable. After changing provider methods run `node Tests/refresh-lab.cjs`, inspect the diff and repeat both lab and runtime tests. Keep the simulation aligned with production code. Check the original C# separately. Add a regression case for every bug fixed. Keep test doubles outside Unity.
+If using installed Chromium, set AFTERGLOW_CHROMIUM to its executable. Check the original C# separately. Add a regression case for every bug fixed. Keep test doubles outside Unity.
 
 - Inspect screenshots at desktop, small laptop, narrow and headset-sized windows, both control sizes, keyboard-only use, 125–150% scaling and long titles. Check focus order, contrast, pointer hover, clipped text, empty/loading/error states and clear confirmation. Fix issues you can reproduce. Keep local files local. Verify no idle network calls. Test the embedded eight-second clip, playback controls, subtitles, drag and drop, queue reorder, auto-advance, repeat attempts, T/Esc, fullscreen, site departure warning, copy fallback, HTTPS validation, M3U round trip and rejected sensitive links. Exercise one permitted direct media source and a normal streaming site separately. Report unsupported codecs, native HLS limits and protected black screens honestly.
 - In SteamVR, pin the dedicated window, confirm readability, interaction and audio with the dashboard closed, then switch worlds and confirm persistence. Verify the private view is invisible to another viewer. No DRM workarounds.
-- Before building a world, run Afterglow-Lab.html. Exercise result 50, errors, timeout, expiry, stale results, invalid selection and one simulated submission. Use Existing-world test in solo Invite instances if a client is available. Follow TESTING.md precisely. In Thad Tiny Library use only an available plain preview, with no AI processing or narration. Gate the single public provider query on both text and JSON controls succeeding. Stop on denial. Skip an incompatible reader. In VizVid Demo World independently test the supplied Sintel MP4. Save the local report. This establishes at most what those worlds do. Do not send JSON to a video input. Do not block the real Afterglow test on this candidate reader.
+- Before building a world, follow TESTING.md to run the offline unit, browser, and .NET tests. In VizVid Demo World independently test the supplied Sintel MP4 if checking an existing world's AVPro player. Save the local report. This establishes at most what that world does. Do not block the real Afterglow test on external worlds.
 
 ## Build and verify the shared screen
 

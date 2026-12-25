@@ -2,7 +2,6 @@ Afterglow overlay — baseline before any Overlay/ changes
 Recorded: 2026-12-22, host pop-os (10.9.66.193), Linux
 
 Afterglow.html                 946764 bytes
-Afterglow-Lab.html             184641 bytes  (unchanged)
 START-HERE.md                   12640 bytes
 TESTING.md                      14974 bytes
 LICENSE.txt                       772 bytes
@@ -29,7 +28,6 @@ Toolchain on this host:
   NO OpenVR SDK, NO CEF    -> cannot compile the Windows overlay here
   NO headset               -> cannot run the acceptance sequence
 c4bf0a5a0399015e81ef6cb01e79fa03732f8780a922c10955ae37846b8c9f39  Afterglow.html
-d3f99f01dc0bf8e5dc836226beb023cfe6c7e201654c2a9803be9bf812e87d78  Afterglow-Lab.html
 6437c86d62d3a602acb3d8d80dcee5326d6e6b492000a6589693a78bab1410dd  START-HERE.md
 378d4cbebf9d91be323ea283c2ddb108ece4b83aca3e8a59a2c6ec7867d7750e  TESTING.md
 a4ea596bc7e00e1b9936c7e8b39f5846d42cb9db88afe63443ba1cb02a6f2eb4  LICENSE.txt

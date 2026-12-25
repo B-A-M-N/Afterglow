@@ -73,15 +73,27 @@ public static partial class AfterglowBuilder
             ground.transform.localScale = new Vector3(12f, .2f, 12f);
             ground.transform.position = new Vector3(0f, -.1f, 0f);
             var floorRenderer = ground.GetComponent<Renderer>();
-            if (floorRenderer != null)
+            var floorShader = Shader.Find("Standard")
+                           ?? Shader.Find("Universal Render Pipeline/Lit")
+                           ?? Shader.Find("Unlit/Color");
+            if (floorRenderer != null && floorShader != null)
             {
-                var floorMat = SaveMaterial("AfterglowTestFloor", Shader.Find("Standard"), m =>
+                var floorMat = SaveMaterial("AfterglowTestFloor", floorShader, m =>
                 {
-                    m.color = new Color(0.10f, 0.095f, 0.14f, 1f);
-                    m.SetFloat("_Glossiness", 0.15f);
+                    m.color = new Color(0.08f, 0.075f, 0.11f, 1f);
+                    if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.25f);
+                    if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);
                 });
                 floorRenderer.sharedMaterial = floorMat;
             }
+            var probeGo = new GameObject("Lounge Reflection Probe", typeof(ReflectionProbe));
+            probeGo.transform.position = new Vector3(0f, 1.4f, 0.8f);
+            var probe = probeGo.GetComponent<ReflectionProbe>();
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
+            probe.boxProjection = true;
+            probe.size = new Vector3(12f, 6f, 12f);
+            probe.intensity = 0.85f;
             var light = new GameObject("Test light", typeof(Light));
             light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
             var dirLight = light.GetComponent<Light>();
@@ -103,6 +115,10 @@ public static partial class AfterglowBuilder
             // a plain host name: no scheme, no credential, no query.
             sessions[0].castHosts = new[] { TestCastHost };
             sessions[0].mediaHosts = new string[0];
+            UdonSharpEditor.UdonSharpEditorUtility.CopyProxyToUdon(view);
+            UdonSharpEditor.UdonSharpEditorUtility.CopyProxyToUdon(sessions[0]);
+            if (sessions[0].feedback != null) UdonSharpEditor.UdonSharpEditorUtility.CopyProxyToUdon(sessions[0].feedback);
+            EditorUtility.SetDirty(view);
             EditorUtility.SetDirty(sessions[0]);
             string file = AssetDatabase.GenerateUniqueAssetPath(Folder + "Afterglow-Clean.unity");
             if (!EditorSceneManager.SaveScene(scene, file)) throw new InvalidOperationException("Save the new scene manually.");
@@ -118,42 +134,25 @@ public static partial class AfterglowBuilder
 
     static void AddLoungeSeating()
     {
-        var std = Shader.Find("Standard");
-        var couchMat = SaveMaterial("AfterglowCouchFabric", std, m =>
+        var std = Shader.Find("Standard")
+               ?? Shader.Find("Universal Render Pipeline/Lit")
+               ?? Shader.Find("Unlit/Color");
+        Material MakeLoungeMat(string name, Color col, float gloss)
         {
-            m.color = new Color(0.16f, 0.14f, 0.21f, 1f);
-            m.SetFloat("_Glossiness", 0.08f);
-        });
-        var cushionMat = SaveMaterial("AfterglowCouchCushion", std, m =>
-        {
-            m.color = new Color(0.21f, 0.18f, 0.27f, 1f);
-            m.SetFloat("_Glossiness", 0.06f);
-        });
-        var pillowPeachMat = SaveMaterial("AfterglowPillowPeach", std, m =>
-        {
-            m.color = new Color(0.86f, 0.57f, 0.45f, 1f);
-            m.SetFloat("_Glossiness", 0.08f);
-        });
-        var pillowCreamMat = SaveMaterial("AfterglowPillowCream", std, m =>
-        {
-            m.color = new Color(0.84f, 0.80f, 0.76f, 1f);
-            m.SetFloat("_Glossiness", 0.08f);
-        });
-        var woodMat = SaveMaterial("AfterglowWoodDark", std, m =>
-        {
-            m.color = new Color(0.13f, 0.09f, 0.07f, 1f);
-            m.SetFloat("_Glossiness", 0.35f);
-        });
-        var beanbagMat = SaveMaterial("AfterglowBeanbagFabric", std, m =>
-        {
-            m.color = new Color(0.46f, 0.27f, 0.28f, 1f);
-            m.SetFloat("_Glossiness", 0.05f);
-        });
-        var rugMat = SaveMaterial("AfterglowLoungeRug", std, m =>
-        {
-            m.color = new Color(0.13f, 0.11f, 0.17f, 1f);
-            m.SetFloat("_Glossiness", 0.04f);
-        });
+            if (std == null) return null;
+            return SaveMaterial(name, std, m =>
+            {
+                m.color = col;
+                if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", gloss);
+            });
+        }
+        var couchMat = MakeLoungeMat("AfterglowCouchFabric", new Color(0.16f, 0.14f, 0.21f, 1f), 0.08f);
+        var cushionMat = MakeLoungeMat("AfterglowCouchCushion", new Color(0.21f, 0.18f, 0.27f, 1f), 0.06f);
+        var pillowPeachMat = MakeLoungeMat("AfterglowPillowPeach", new Color(0.86f, 0.57f, 0.45f, 1f), 0.08f);
+        var pillowCreamMat = MakeLoungeMat("AfterglowPillowCream", new Color(0.84f, 0.80f, 0.76f, 1f), 0.08f);
+        var woodMat = MakeLoungeMat("AfterglowWoodDark", new Color(0.13f, 0.09f, 0.07f, 1f), 0.35f);
+        var beanbagMat = MakeLoungeMat("AfterglowBeanbagFabric", new Color(0.46f, 0.27f, 0.28f, 1f), 0.05f);
+        var rugMat = MakeLoungeMat("AfterglowLoungeRug", new Color(0.13f, 0.11f, 0.17f, 1f), 0.04f);
 
         var lounge = new GameObject("Afterglow Lounge");
 
@@ -171,14 +170,14 @@ public static partial class AfterglowBuilder
         glow.range = 8.5f;
         glow.intensity = 0.75f;
 
-        // Two 2-seater couches with VRCStation seats
+        // Semi-circular lounge viewing ring facing the screen at (0, 1.85, 3.2)
         BuildCouch(lounge.transform, "Main Couch", new Vector3(0f, 0f, -1.65f), 0f,
             couchMat, cushionMat, woodMat, pillowPeachMat, pillowCreamMat);
-        BuildCouch(lounge.transform, "Side Couch", new Vector3(-2.55f, 0f, -0.35f), 34f,
+        BuildCouch(lounge.transform, "Side Couch", new Vector3(-2.45f, 0f, -0.45f), 42f,
             couchMat, cushionMat, woodMat, pillowCreamMat, pillowPeachMat);
 
-        // Big comfy beanbag chair up front on the right
-        BuildBeanbag(lounge.transform, "Big Beanbag Chair", new Vector3(2.10f, 0f, 0.20f), -32f, beanbagMat);
+        // Big comfy beanbag chair completing the viewing ring on the right
+        BuildBeanbag(lounge.transform, "Big Beanbag Chair", new Vector3(2.25f, 0f, -0.45f), -42f, beanbagMat);
     }
 
     static GameObject LoungePart(Transform parent, string name, PrimitiveType shape,

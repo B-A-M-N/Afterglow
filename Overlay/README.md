@@ -37,7 +37,7 @@ Overlay/
 
 Checks, in order:
 
-1. `Afterglow.html`, `Afterglow-Lab.html` and `LICENSE.txt` still match the
+1. `Afterglow.html` and `LICENSE.txt` still match the
    baseline hashes. If the HTML changes, the overlay is no longer rendering the
    shipped file and every other result is void.
 2. The eight element IDs the CEF adapter binds to are each present exactly once.

@@ -197,6 +197,9 @@ public static partial class AfterglowBuilder
                 events.AddComponent<StandaloneInputModule>();
             }
             root.transform.position = new Vector3(0f, 1.85f, 3.2f);
+            UdonSharpEditorUtility.CopyProxyToUdon(view);
+            UdonSharpEditorUtility.CopyProxyToUdon(session);
+            if (session.feedback != null) UdonSharpEditorUtility.CopyProxyToUdon(session.feedback);
             if (view.speakers.Length == 0) Debug.LogWarning("Afterglow found no AudioSources. Check the prefab's own audio controls.", root);
             Undo.RegisterCreatedObjectUndo(root, "Add Afterglow cinema");
             Selection.activeGameObject = root;

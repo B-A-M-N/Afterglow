@@ -198,18 +198,16 @@ public static partial class AfterglowBuilder
         Vector3 center = screen.transform.localPosition;
         Quaternion turn = screen.transform.localRotation;
 
-        // Architectural cinema surround frame behind the screen quad so the
-        // display reads as a crafted installation rather than a raw floating quad.
-        var bezel = Child(parent, "Screen bezel");
-        bezel.localPosition = center + turn * new Vector3(0f, 0f, 0.008f);
-        bezel.localRotation = turn;
-        bezel.localScale = Vector3.one;
-        float bezelPixel = size.x / 1190f;
-        var bezelRect = Rect(bezel, "Bezel frame", 0, 1222, Mathf.Max(8f, 1190f * size.y / size.x + 32f));
-        bezelRect.localScale = Vector3.one * bezelPixel;
-        bezelRect.localPosition = Vector3.zero;
-        bezelRect.gameObject.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        Rounded(bezelRect.gameObject.AddComponent<Image>(), new Color32(20, 18, 30, 255), false, StyleGlass);
+        // True frameless flatscreen: soft ambient screen glow casting warm cinema
+        // light onto the floor and seating ring instead of an outer border frame.
+        var screenGlowGo = new GameObject("Screen ambient glow", typeof(Light));
+        screenGlowGo.transform.SetParent(parent, false);
+        screenGlowGo.transform.localPosition = center + turn * new Vector3(0f, 0.05f, -0.45f);
+        var screenGlow = screenGlowGo.GetComponent<Light>();
+        screenGlow.type = LightType.Point;
+        screenGlow.color = new Color(1.0f, 0.80f, 0.66f, 1f);
+        screenGlow.range = 6.5f;
+        screenGlow.intensity = 0.55f;
 
         // Standby: dark warm cinema in place of a bright empty video texture.
         var idle = Child(parent, "Idle screen");

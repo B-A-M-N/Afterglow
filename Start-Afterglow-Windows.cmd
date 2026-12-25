@@ -12,20 +12,27 @@ if exist "bin\ffmpeg.exe" set "AFTERGLOW_FFMPEG=%CD%\bin\ffmpeg.exe"
 if defined AFTERGLOW_PYTHON goto :run_with_override
 
 set "PYEXE="
+set "PYARGS="
 if exist "python-runtime\python.exe" set "PYEXE=%CD%\python-runtime\python.exe"
 if not "%PYEXE%"=="" goto :have_py
 
 where py >nul 2>nul
 if errorlevel 1 goto :try_python
 py -3 -c "import sys; sys.exit(0 if sys.version_info[0]*100+sys.version_info[1] >= 310 else 1)" >nul 2>nul
-if not errorlevel 1 set "PYEXE=py -3"
+if not errorlevel 1 (
+    set "PYEXE=py"
+    set "PYARGS=-3"
+)
 if not "%PYEXE%"=="" goto :have_py
 
 :try_python
 where python >nul 2>nul
 if errorlevel 1 goto :no_py
 python -c "import sys; sys.exit(0 if sys.version_info[0]*100+sys.version_info[1] >= 310 else 1)" >nul 2>nul
-if not errorlevel 1 set "PYEXE=python"
+if not errorlevel 1 (
+    set "PYEXE=python"
+    set "PYARGS="
+)
 if not "%PYEXE%"=="" goto :have_py
 
 :no_py
@@ -37,7 +44,7 @@ exit /b 1
 :have_py
 if not exist ".venv\Scripts\python.exe" (
     echo First run: creating Afterglow's private Python environment...
-    %PYEXE% -m venv .venv
+    "%PYEXE%" %PYARGS% -m venv .venv
     if errorlevel 1 goto :fail
 )
 
@@ -80,6 +87,10 @@ exit /b 0
 
 :fail
 echo.
-echo Afterglow Host could not start. Run ".venv\Scripts\python.exe -m C.companion preflight" for details.
+if defined RUNPY (
+    echo Afterglow Host could not start. Run "%RUNPY%" -m C.companion preflight for details.
+) else (
+    echo Afterglow Host could not start. Run ".venv\Scripts\python.exe -m C.companion preflight" for details.
+)
 pause
 exit /b 1

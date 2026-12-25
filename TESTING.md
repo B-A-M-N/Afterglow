@@ -2,7 +2,7 @@
 
 ## Existing-world test first
 
-Open **Afterglow-Lab.html** and choose **Existing-world test**. This is a local checklist for use alongside VRChat. Only the links you open in a browser and the URLs you submit in VRChat contact external services. The page cannot inspect your client. Allow six seconds between submissions. Skip URLs you do not trust.
+Only the links you open in a browser and the URLs you submit in VRChat contact external services. Allow six seconds between submissions. Skip URLs you do not trust.
 
 1. Join [Thad Tiny Library (AI Inside)](https://vrchat.com/home/world/wrld_760b95b6-7dcd-4939-9b0a-7837ab24c2f6) in a solo Invite instance. A [walkthrough at 12:38](https://www.youtube.com/watch?v=F-1ITkMfTAU&t=758s) shows **Load URL**. A [community discussion](https://www.reddit.com/r/VRchat/comments/1smcf6g/question_on_types_of_worlds/) describes a raw text reader. Neither establishes arbitrary JSON support, a direct client connection or compatibility today. This is a candidate you can try yourself. No one else needs to visit it.
 2. If the tablet offers a text preview, use it. No narration is needed. If it requires a book host, account or AI processing, record **No compatible reader** and stop. Assume inputs may be synchronized or sent to a service. Use the public examples only.
@@ -20,15 +20,9 @@ A result list from an external reader cannot prove access from another world or 
 - A timed-out request no longer blocks every subsequent search. The panel sets aside up to two overdue addresses and ignores late replies. An identical outstanding address stays unavailable because the callback identifies requests by URL. Use another title or Sources. If three calls never return, use Sources or rejoin.
 - The two previous Google-hosted MP4 samples returned 403 from the development environment. Their replacements, the [Sintel trailer](https://media.w3.org/2010/05/sintel/trailer.mp4) and [Flower](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4), both downloaded and decoded locally as H.264/AAC. Files are linked, not bundled. Availability can change. Use step 10 on an older cinema to update only unchanged starter entries.
 
-## Offline simulation
+## Personal player check
 
-Open **Afterglow-Lab.html** in a desktop browser. The simulation runs locally with no background requests. Nothing to install or host. The companion for actual personal viewing remains **Afterglow.html**.
-
-1. Select any result, or use **Next** nine times and choose result 50. The names are generated locally from the search term.
-2. Press **Check title** and then **Simulate Play for room**. Expect one simulated send and a local color-bar clip. No video URL is opened. The lab advances a simulated clock between lookups.
-3. In **Provider reply**, try a search refusal, a selection refusal, a web page and an ID without a title. None should send a new video. **Expire** advances the clock past the confirmation window.
-4. To test a response you already have permission to use, choose **Paste saved responses**. Replace the examples with redacted JSON and choose **Replay responses**. Use the matching row. The lab never follows URLs or renders reply text as HTML. Do not paste credentials or personal data.
-5. To exercise the real personal player, open **Afterglow.html** on the PC and press **Screen test**. The player can also open supported sites in a browser. SteamVR supplies the floating window.
+Open **Afterglow.html** in a desktop browser and press **Screen test**. The player runs locally with no background requests, nothing to install or host, and can open supported sites in a browser while SteamVR supplies the floating window.
 
 ## What the evidence says
 
@@ -468,21 +462,16 @@ and the shared-ID relay). They are kept because the behaviour they record is
 real and because the lab still exercises it. Nothing in them describes the
 current production build, and none of it may be copied into a user artifact.
 
-### The lab harnesses
+### Retired provider harnesses
 
-- `Tests/movies.cjs` is **retired**. It translated the provider panel methods
-  out of `AfterglowView.cs`; those methods were removed from the shipped view
-  and the movie tools moved to `Dev/UnityEditor`. It now asserts the removal
-  instead, so a provider panel reappearing in the shipped view fails.
-  `Tests/refresh-lab.cjs` reads the translation from it and is retired with it.
-- `Tests/mediaui-regression/Offline.csproj -p:ManagerFile=/path/NyaResultsManager.cs`
-  compiles the patched MediaUI manager against stand-ins for Unity, the SDK,
-  JSON and the clock.
-- `Tests/lab.py` exercises the offline lab page.
-- `Dev/LabTests/Offline.csproj` runs the provider suite against a **frozen copy**
-  of the pre-clean production view (`fixtures/AfterglowView.legacy.cs`). It is
-  frozen on purpose: the production view no longer has those methods, and
-  re-pointing the suite at the current view would silently test nothing.
+The legacy movie-provider lab harnesses have been removed from the repository.
+The current shipped test suites are:
+
+- `node Tests/player.cjs` — standalone HTML player unit tests.
+- `python Tests/browser.py` — standalone HTML player real-Chromium tests.
+- `dotnet run --project Tests/Dotnet/Offline.csproj` — offline UdonSharp C# logic tests.
+- `python -m unittest discover -s C/tests -v` — Afterglow Host companion & IPC/lifecycle tests.
+- `Tools/qualify_unity.py` — clean Unity import, UdonSharp preparation, scene generation, and reopen audit.
 
 Neither harness reproduces Unity serialization, Udon execution limits, exact
 [VRCJSON lazy parsing](https://creators.vrchat.com/worlds/udon/data-containers/vrcjson/)

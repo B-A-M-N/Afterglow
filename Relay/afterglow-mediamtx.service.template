@@ -1,0 +1,21 @@
+[Unit]
+Description=Afterglow MediaMTX Relay
+After=network-online.target afterglow-auth.service afterglow-cert-sync.service
+Wants=afterglow-auth.service
+
+[Service]
+Type=simple
+User={{USER}}
+Group={{USER}}
+WorkingDirectory={{DEST}}
+ExecStart={{DEST}}/mediamtx {{DEST}}/mediamtx-prod.yml
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadOnlyPaths={{DEST}}
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

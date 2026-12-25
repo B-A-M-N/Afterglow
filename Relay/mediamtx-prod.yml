@@ -1,0 +1,56 @@
+# Afterglow production relay configuration for MediaMTX v1.23.0.
+#
+# Architecture:
+#   * RTMPS ingest (:1936, strict TLS) -> authenticates via relay_auth.py on 127.0.0.1:19998
+#   * MPEG-TS HLS egress (127.0.0.1:18880) -> proxied externally by Caddy on :443 (/hls/*)
+#   * Control API (127.0.0.1:19997) -> loopback-only, used by relay_auth.py to kick revoked sessions
+#   * All unused protocols and dashboards are disabled.
+
+logLevel: info
+logDestinations: [stdout]
+
+# Delegate all publish, read, and API authorization to relay_auth.py.
+authMethod: http
+authHTTPAddress: http://127.0.0.1:19998/auth
+
+# Loopback-only control API (used by relay_auth.py to kick connections on DELETE /sessions/{sid}).
+api: true
+apiAddress: 127.0.0.1:19997
+apiEncryption: false
+apiTrustedProxies: []
+
+# Strict TLS RTMPS ingest only (plaintext RTMP disabled).
+rtmp: true
+rtmpEncryption: strict
+rtmpsAddress: :1936
+rtmpServerCert: /opt/afterglow-relay/certs/fullchain.pem
+rtmpServerKey: /opt/afterglow-relay/certs/privkey.pem
+rtmpTrustedProxies: []
+
+# MPEG-TS HLS on loopback (behind Caddy HTTPS on :443).
+# mpegts is required for reliable VRChat AVPro playback on both Windows and Proton/Linux.
+hls: true
+hlsAddress: 127.0.0.1:18880
+hlsEncryption: false
+hlsTrustedProxies: ["127.0.0.1", "::1"]
+hlsAllowOrigins: []
+hlsAlwaysRemux: false
+hlsVariant: mpegts
+hlsSegmentCount: 4
+hlsSegmentDuration: 1s
+hlsMuxerCloseAfter: 5s
+
+# Disabled surfaces.
+ui: false
+metrics: false
+pprof: false
+playback: false
+rtsp: false
+webrtc: false
+srt: false
+moq: false
+
+paths:
+  all_others:
+    source: publisher
+    overridePublisher: false

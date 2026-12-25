@@ -1,0 +1,33 @@
+{
+  "_readme": "Copy to companion.json and replace every value. This file is a shape, not a destination. The publish credential is never stored here: it lives in the keyring under credential_service/credential_user.",
+  "relay": {
+    "name": "generic-rtmp",
+    "view_template": "https://view.example.invalid/{session}/index.m3u8",
+    "publish_template": "rtmps://ingest.example.invalid/live/{session}",
+    "revoke_template": "https://api.example.invalid/sessions/{session}",
+    "credential_service": "afterglow",
+    "credential_user": "host",
+    "lifetime": 21600,
+    "publisher": ["python3", "-m", "C.publishers.ffmpeg_rtmp"],
+    "policy": {
+      "distinct_privileges": false,
+      "encrypted_ingestion": false,
+      "documented_adapter": false,
+      "read_only_view": false
+    }
+  },
+  "encoder": {
+    "binary": "ffmpeg",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "video_bitrate": "2500k",
+    "audio_bitrate": "128k",
+    "preset": "veryfast"
+  },
+  "probe": {
+    "binary": "ffprobe",
+    "timeout": 20.0,
+    "min_frames": 3
+  }
+}

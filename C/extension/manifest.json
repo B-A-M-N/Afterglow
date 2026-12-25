@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Afterglow Tab Capture",
+  "version": "0.6.0",
+  "description": "Captures the single approved Afterglow browser tab while live.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw+lRLtEBzQKHjRuv8uToibpQ92Fw+TJ0N6lmwPOypC0Av70ZXAxcZvfDYsUjSB3+F+kiMg9LC6TONs7UXHV+USI6f4Z9vMLX1ryT5Ilx/cWOTErgMobt1bB0zFqAaHy4EZH1CUb2bXcOzJF0sDzcayG9pmUEiwqaMdeGSXt8XVV9Y+uP68HkxpvBn/lZV2PYsFGonufqhKC+I1mNk9QEwCR+RaR3LFX8I1egx1pTcEi78yJHEyVUDTdkFCUB2pvxnQhx+z3VT0kutQI6xD+B0cD2fmu/bsJ6d5Pt+x/EYh76ghpO8ZwSetXICrm8Txaxo9b0MM18XMjuBP8ODU3i7QIDAQAB",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  }
+}

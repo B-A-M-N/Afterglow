@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../World/Assets/Afterglow/AfterglowView.cs" Link="AfterglowView.cs" />
+    <Compile Include="../../World/Assets/Afterglow/AfterglowRoomSession.cs" Link="AfterglowRoomSession.cs" />
+    <Compile Include="../../World/Assets/Afterglow/AfterglowPlayback.cs" Link="AfterglowPlayback.cs" />
+  </ItemGroup>
+</Project>

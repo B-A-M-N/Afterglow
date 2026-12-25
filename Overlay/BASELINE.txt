@@ -1,0 +1,99 @@
+Afterglow overlay — baseline before any Overlay/ changes
+Recorded: 2026-12-22, host pop-os (10.9.66.193), Linux
+
+Afterglow.html                 946764 bytes
+Afterglow-Lab.html             184641 bytes  (unchanged)
+START-HERE.md                   12640 bytes
+TESTING.md                      14974 bytes
+LICENSE.txt                       772 bytes
+
+Element IDs present in Afterglow.html (1 each):
+  choose files captions listfile url test focusMode big
+
+Baseline tests (before Overlay/ exists):
+  node Tests/player.cjs        EXIT=0  PASS (queue, labels, captions, advance,
+                                            previous/next, removal, error, retry,
+                                            leave, reset, help, M3U, HLS, u2b,
+                                            world routing, copy fallback,
+                                            selection, paging, stale response,
+                                            error recovery, limits)
+  .venv/bin/python -B Tests/browser.py  EXIT=0  PASS (layout at six widths x two
+                                            sizes, WebM, VTT, queue, cinema mode,
+                                            links, world list, search, setup,
+                                            keyboard focus, error recovery,
+                                            zero unsolicited network requests)
+
+Toolchain on this host:
+  cmake 3.22.1, ninja, g++, clang present
+  NO mingw cross-compiler  -> cannot build a Windows x64 binary here
+  NO OpenVR SDK, NO CEF    -> cannot compile the Windows overlay here
+  NO headset               -> cannot run the acceptance sequence
+c4bf0a5a0399015e81ef6cb01e79fa03732f8780a922c10955ae37846b8c9f39  Afterglow.html
+d3f99f01dc0bf8e5dc836226beb023cfe6c7e201654c2a9803be9bf812e87d78  Afterglow-Lab.html
+6437c86d62d3a602acb3d8d80dcee5326d6e6b492000a6589693a78bab1410dd  START-HERE.md
+378d4cbebf9d91be323ea283c2ddb108ece4b83aca3e8a59a2c6ec7867d7750e  TESTING.md
+a4ea596bc7e00e1b9936c7e8b39f5846d42cb9db88afe63443ba1cb02a6f2eb4  LICENSE.txt
+
+## Update — 2026-12-23 — provider removal from the desktop page
+
+Reviewed diff, then re-pinned. The HTML changed on purpose:
+
+  removed   the "Other worlds" pane, the vr-m.net copy button and its handler
+            the isPalace() shortcut and its five branches
+            the YouTube search-by-rank feature (query/rank/generate, u2b.cx)
+            the provider host denylist in publicLink
+  added     a "Cast help" pane describing the deliberate actions
+  changed   a world list now accepts explicit media forms only (Video/HLS);
+            a page that merely links to a video cannot become a list entry
+
+Pinned hash after review: 61be4bf5f729802eac8474158053736888d3610dc98edf37bc250d3de078e4a3
+
+Behaviour re-run after the change, both green:
+  node Tests/player.cjs
+  python Tests/browser.py  (layout, playback, captions, queue, keyboard,
+                            media-form gate, no unsolicited requests)
+
+The pre-change hash c4bf0a5a0399015e81ef6cb01e79fa03732f8780a922c10955ae37846b8c9f39
+is the reviewed baseline for the provider build and is retained here as the
+record of what was replaced.
+
+## Update — 2026-12-24 — the third-party directory is removed
+
+Reviewed diff, then re-pinned. The HTML changed on purpose:
+
+  removed   the iptv-org directory: the category list that fetched
+            iptv-org.github.io/iptv/categories/<category>.m3u, including the
+            Movie channels, and the fetch-failure path that reported it
+  kept      the category control, now holding one option: the licensed test
+            clips. The built-in list is local. No third-party directory is
+            bundled or fetched, and an unknown category installs an empty
+            list with a note rather than making a request.
+  kept      user-supplied playlists: an M3U file, a hosted playlist link, and
+            a pasted video link all still work.
+
+The page already said "No built-in directory" before this change; the handler
+still fetched. The handler now matches the page.
+
+Pinned hash after review: 7735ac85247eabd7948b5a3480f1d325af40bf94fee96bb61ed8f5fcf9a6178c
+
+Behaviour re-run after the change, both green:
+  node Tests/player.cjs
+  Overlay/verify.sh  (baseline, element IDs, player regressions, core tests)
+
+The test that guarded this now asserts zero network fetches for the built-in
+list and for an unknown category, so a directory appearing again fails the
+suite rather than passing silently.
+
+2026-12-25 polish pass: Quick launch now opens a new tab so the player queue and
+world list survive navigation (popup-blocked fallback still uses the explicit
+leave confirmation). Browse World list text no longer names Unity menu items;
+Cast help reflects the single smart Play button in the world.
+Previous reviewed hash: 7735ac85247eabd7948b5a3480f1d325af40bf94fee96bb61ed8f5fcf9a6178c
+Pinned hash after review: 587878d5af7da22481c9495b2467aaac3d22552479fd40f3781ba9f3a0f37e72
+
+2026-12-25 webpage classification fix: replaced hardcoded streaming hostname
+regex in Afterglow.html with one canonical classifyInput(u) function (playlist,
+hls, video, website) shared by urlAction() and #add so arbitrary webpage URLs
+never enter the direct HTML video queue and instead direct users to Afterglow Host.
+Previous reviewed hash: 587878d5af7da22481c9495b2467aaac3d22552479fd40f3781ba9f3a0f37e72
+Pinned hash after review: b8973a6b574380d3a4abe44ee66bc96e4222f74dc536fc40bf11ef9bcfcea473

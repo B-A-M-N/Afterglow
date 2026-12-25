@@ -1,0 +1,11 @@
+[Unit]
+Description=Sync Caddy TLS certificate for Afterglow RTMPS relay
+After=caddy.service
+
+[Service]
+Type=oneshot
+Environment=AFTERGLOW_DOMAIN={{DOMAIN}}
+Environment=CADDY_DATA_DIR={{CADDY_DATA_DIR}}
+Environment=AFTERGLOW_CERT_DIR={{DEST}}/certs
+Environment=AFTERGLOW_USER={{USER}}
+ExecStart={{DEST}}/sync-rtmps-cert.sh

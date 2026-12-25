@@ -1,0 +1,22 @@
+[Unit]
+Description=Afterglow Relay Auth & Revocation Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{USER}}
+Group={{USER}}
+WorkingDirectory={{DEST}}
+EnvironmentFile={{DEST}}/relay.env
+ExecStart=/usr/bin/python3 -u {{DEST}}/relay_auth.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths={{DEST}}
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

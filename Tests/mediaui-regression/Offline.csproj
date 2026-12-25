@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Doubles.cs"/>
+    <Compile Include="Cases.cs"/>
+    <Compile Include="$(ManagerFile)" Link="NyaResultsManager.cs" Condition="'$(ManagerFile)' != ''"/>
+  </ItemGroup>
+  <Target Name="CheckInput" BeforeTargets="CoreCompile" Condition="!Exists('$(ManagerFile)')">
+    <Error Text="Pass -p:ManagerFile=/absolute/path/to/NyaResultsManager.cs" />
+  </Target>
+</Project>

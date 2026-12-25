@@ -1,0 +1,36 @@
+# --- BEGIN afterglow-relay ---
+# Domain-neutral Caddy site block template for the Afterglow relay.
+# Placeholders replaced by install-relay.sh:
+#   {{DOMAIN}}  Your public relay hostname (e.g. relay.example.invalid)
+#   {{EMAIL}}   ACME contact email for Let's Encrypt certificate notifications
+#
+# Viewers (VRChat AVPro) fetch:   GET /hls/{session}/index.m3u8 (and .ts segments)
+# Host companion revokes via:     DELETE /sessions/{session}
+# Host companion publishes via:   RTMPS port 1936 path /hls/{session}
+
+{{DOMAIN}} {
+	tls {{EMAIL}}
+
+	handle /sessions/* {
+		@not_delete not method DELETE
+		respond @not_delete 405
+		header Cache-Control "no-store"
+		header X-Content-Type-Options "nosniff"
+		reverse_proxy 127.0.0.1:19999
+	}
+
+	handle /hls/* {
+		@not_read not method GET HEAD
+		respond @not_read 405
+		header Cache-Control "no-store"
+		header X-Content-Type-Options "nosniff"
+		reverse_proxy 127.0.0.1:18880 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond 404
+	}
+}
+# --- END afterglow-relay ---

@@ -1,0 +1,14 @@
+Afterglow original files
+
+Permission is granted to anyone to use, copy, adapt, publish, distribute,
+sublicense and sell these original files and modified versions, free of charge.
+Attribution is optional. The files are provided as is, without warranty of any kind.
+
+VRChat, SteamVR, Unity, external players and media are separate products.
+Their respective terms apply. No rights to third-party content are granted here.
+
+The standalone HTML contains a CC0 landscape, two sample video previews,
+service marks and embedded DM Sans and Newsreader fonts. The Sintel
+trailer preview is cropped from work by the Blender Foundation, under
+CC BY 3.0. Retain credits and licenses under About & shortcuts when
+redistributing. Third-party marks remain with their respective owners.

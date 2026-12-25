@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch Caddy TLS certificate renewals for Afterglow RTMPS relay
+
+[Path]
+PathChanged={{CADDY_DATA_DIR}}/certificates/acme-v02.api.letsencrypt.org-directory/{{DOMAIN}}/{{DOMAIN}}.crt
+PathChanged={{CADDY_DATA_DIR}}/certificates/acme-v02.api.letsencrypt.org-directory/{{DOMAIN}}/{{DOMAIN}}.key
+Unit=afterglow-cert-sync.service
+
+[Install]
+WantedBy=multi-user.target

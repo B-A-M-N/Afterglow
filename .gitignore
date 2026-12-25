@@ -1,0 +1,30 @@
+# Generated releases, build artifacts and caches
+dist/
+build/
+.venv/
+.sdk-cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# .NET & C++ build outputs
+**/bin/
+**/obj/
+Overlay/build/
+
+# Unity generated folders & artifacts
+Library/
+Logs/
+Temp/
+UserSettings/
+*.vrcw
+*.unity3d
+
+# Local runtime state, secrets and logs
+.env
+companion.json
+*.log
+*.key
+*.pem
+*.pfx
+*.p12

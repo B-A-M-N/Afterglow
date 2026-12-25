@@ -1,0 +1,6 @@
+av>=18.1.1,<19
+numpy>=1.26
+keyring>=23
+playwright==1.66.1
+Pillow>=11
+pywin32>=306; sys_platform == "win32"

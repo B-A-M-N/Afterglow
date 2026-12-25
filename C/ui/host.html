@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterglow Host</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffc194'/%3E%3Ccircle cx='22' cy='11' r='13' fill='%23100f14'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <span class="logo" aria-hidden="true"></span>
+      <div class="brand-text">
+        <span class="wordmark">Afterglow</span>
+        <span class="subtitle">Host console</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="badge" class="badge kind-idle" role="status"><span class="dot" aria-hidden="true"></span><span id="badge-text">Private · off air</span></span>
+      <button id="btn-quit" class="btn ghost small" type="button" title="Stop, revoke link and close console">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/></svg>
+        Quit
+      </button>
+    </div>
+  </header>
+
+  <section id="hero" class="hero">
+    <div class="hero-main">
+      <p class="eyebrow">HOST CONSOLE</p>
+      <h1 id="hero-title">Private and off air</h1>
+      <p id="hint" class="hint">Pick a file on the left or open an HTTPS page on the right.</p>
+    </div>
+    <div id="link-wrap" class="link-wrap" hidden>
+      <label class="sr-only" for="link-box">Viewer link</label>
+      <input id="link-box" type="text" readonly value="" aria-label="Viewer link" spellcheck="false">
+      <button id="btn-copy" data-target="copy" class="btn primary" type="button">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        Copy room link
+      </button>
+    </div>
+    <p id="handoff-note" class="handoff-note" hidden>Paste this link into VRChat → Media &amp; Cast → Play in room.</p>
+  </section>
+
+  <ol id="steps" class="steps" aria-label="Sharing steps">
+    <li id="step1" class="step active"><span class="num">1</span><span>Choose a source</span></li>
+    <li id="step2" class="step"><span class="num">2</span><span>Confirm sharing permission</span></li>
+    <li id="step3" class="step"><span class="num">3</span><span>Copy room link</span></li>
+  </ol>
+
+  <div class="grid">
+    <section class="card library-card" aria-labelledby="lib-title">
+      <div class="card-head">
+        <div class="title-with-icon">
+          <svg class="glyph gold" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 5v14M17 5v14M3 10h4M17 10h4"/></svg>
+          <h2 id="lib-title">Your videos</h2>
+        </div>
+        <button id="btn-refresh" class="btn ghost small" type="button">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 5.3M20 5v6h-6"/></svg>
+          Refresh
+        </button>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <svg class="upload-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <div class="drop-text">
+          <p class="drop-title">Drop videos here</p>
+          <p class="drop-sub">MP4 · MKV · WebM · MOV</p>
+        </div>
+        <button id="btn-add" class="btn secondary small" type="button">Add videos…</button>
+        <input id="file-input" type="file" accept=".mp4,.mkv,.webm,.mov,.m4v" multiple hidden>
+      </div>
+      <div id="upload-wrap" class="upload-wrap" hidden>
+        <div class="upload-meta"><span id="upload-label">Adding video…</span><span id="upload-pct">0%</span></div>
+        <div class="progress-track"><div id="upload-bar" class="progress-bar"></div></div>
+      </div>
+
+      <div class="filter-box">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
+        <input id="filter" type="search" placeholder="Filter by title" aria-label="Filter videos by title" autocomplete="off">
+      </div>
+
+      <div id="list" data-target="list" class="library-list" role="listbox" aria-label="Local videos"></div>
+      <p id="empty-label" class="empty" hidden></p>
+      <p id="selection-label" class="selection" aria-live="polite"></p>
+
+      <button id="btn-go-live" data-target="go_live" class="btn primary big full" type="button">
+        <svg class="glyph fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z"/></svg>
+        Go live · file
+      </button>
+    </section>
+
+    <div class="right-col">
+      <section class="card browser-card" aria-labelledby="web-title">
+        <div class="card-head">
+          <div class="title-with-icon">
+            <svg class="glyph gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+            <h2 id="web-title">Stream a website</h2>
+          </div>
+          <span class="pill">Local browser playback muted</span>
+        </div>
+
+        <div class="address-row">
+          <input id="address" type="text" placeholder="Paste a website URL (HTTPS)" aria-label="Website address" autocomplete="off" spellcheck="false">
+          <button id="btn-open" data-target="open" class="btn secondary" type="button">
+            Open in Chromium
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <p id="browser-status" class="browser-status state-idle" aria-live="polite">Website not opened</p>
+
+        <ul class="web-steps" aria-label="Browser sharing guide">
+          <li>Open the website in Chromium.</li>
+          <li>Start the video in the Chromium window.</li>
+          <li>Use the player's fullscreen control when required.</li>
+          <li>Return here, confirm permission, and select Share video.</li>
+        </ul>
+        <p class="browser-note">Fullscreen embedded players, confirm permission, then press Share video. Leaving fullscreen shows the silent waiting card.</p>
+
+        <div class="browser-foot">
+          <button id="btn-preview" data-target="preview" class="btn ghost small" type="button">Preview selected file in Chromium</button>
+          <button id="btn-share" data-target="share" class="btn primary big" type="button">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            Share video
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card control-card" aria-label="Sharing permission and session controls">
+    <div class="consent-row">
+      <button id="perm" data-target="perm" class="switch" type="button" role="switch" aria-checked="false" aria-label="I have permission to share this selection with the room">
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+      <span id="perm-label" class="consent-label">I have permission to share this selection with the room</span>
+    </div>
+
+    <div class="live-controls" aria-label="Cast controls">
+      <button id="btn-pause" data-target="pause" class="btn secondary" type="button">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        Pause
+      </button>
+      <button id="btn-resume" data-target="resume" class="btn secondary" type="button">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+        Resume
+      </button>
+      <button id="btn-stop" data-target="stop" class="btn danger" type="button">
+        <svg class="glyph fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        Stop &amp; revoke
+      </button>
+    </div>
+    <p id="detail" class="detail">Ready. Nothing is playing in the room yet.</p>
+  </section>
+
+  <footer class="footer">
+    <span>Afterglow runs only on this computer. Viewers get one revocable link.</span>
+    <span>Esc stops and revokes a live cast</span>
+  </footer>
+</main>
+
+<div id="setup-overlay" class="overlay" hidden>
+  <section class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="brand-wrap">
+      <span class="logo" aria-hidden="true"></span>
+      <h2 id="setup-title">Connect your relay once</h2>
+    </div>
+    <p class="setup-lead">Passwords go straight into your operating system keyring and never touch a settings file. You only do this once.</p>
+    <div id="preflight-box" class="browser-status state-idle" aria-live="polite">Checking system dependencies (Python, FFmpeg codecs, Chromium, Keyring)…</div>
+    <div class="setup-tabs" role="tablist" aria-label="Relay type">
+      <button id="tab-remote" class="tab active" type="button" role="tab" aria-selected="true">My relay server</button>
+      <button id="tab-local" class="tab" type="button" role="tab" aria-selected="false">Local MediaMTX (developer test)</button>
+    </div>
+    <p id="setup-error" class="setup-error" hidden></p>
+
+    <form id="form-remote" class="setup-form" autocomplete="off">
+      <label>Viewing domain<input id="s-view" type="url" placeholder="https://relay.invalid" required></label>
+      <label>Publish ingest (RTMPS)<input id="s-publish" type="text" placeholder="rtmps://relay.invalid/hls/{session}" required spellcheck="false"></label>
+      <label>Revocation endpoint<input id="s-revoke" type="text" placeholder="https://relay.invalid/sessions/{session}" required spellcheck="false"></label>
+      <div class="two-cols">
+        <label>Publish credential<input id="s-pub-sec" type="password" required></label>
+        <label>Revocation bearer<input id="s-rev-sec" type="password" required></label>
+      </div>
+      <div class="affirm-grid">
+        <label><input id="a-view" type="checkbox"> Viewers can only watch, never publish</label>
+        <label><input id="a-crypt" type="checkbox"> Ingest is encrypted (RTMPS)</label>
+        <label><input id="a-dist" type="checkbox"> Publish and view credentials are separate</label>
+        <label><input id="a-doc" type="checkbox"> This relay adapter is tested and supported</label>
+      </div>
+      <button id="btn-save-setup" class="btn primary full big" type="submit">Save &amp; connect</button>
+    </form>
+
+    <div id="pane-local" class="local-pane" hidden>
+      <p>Developer option: connects to a MediaMTX instance you are already running locally on this computer. It is not bundled and cannot reach remote viewers.</p>
+      <button id="btn-local-setup" class="btn secondary full" type="button">Use local MediaMTX (dev)</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

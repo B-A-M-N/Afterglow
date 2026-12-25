@@ -84,7 +84,11 @@ public static partial class AfterglowBuilder
             }
             var light = new GameObject("Test light", typeof(Light));
             light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            light.GetComponent<Light>().type = LightType.Directional;
+            var dirLight = light.GetComponent<Light>();
+            dirLight.type = LightType.Directional;
+            dirLight.intensity = 0.55f;
+            dirLight.color = new Color(0.92f, 0.90f, 1.0f, 1f);
+            AddLoungeSeating();
             Selection.activeGameObject = null;
             Create(player);
             var obj = Selection.activeGameObject;
@@ -110,5 +114,166 @@ public static partial class AfterglowBuilder
             Debug.LogException(error);
             Notice("Test setup stopped. Inspect the new scene before saving. " + error.Message);
         }
+    }
+
+    static void AddLoungeSeating()
+    {
+        var std = Shader.Find("Standard");
+        var couchMat = SaveMaterial("AfterglowCouchFabric", std, m =>
+        {
+            m.color = new Color(0.16f, 0.14f, 0.21f, 1f);
+            m.SetFloat("_Glossiness", 0.08f);
+        });
+        var cushionMat = SaveMaterial("AfterglowCouchCushion", std, m =>
+        {
+            m.color = new Color(0.21f, 0.18f, 0.27f, 1f);
+            m.SetFloat("_Glossiness", 0.06f);
+        });
+        var pillowPeachMat = SaveMaterial("AfterglowPillowPeach", std, m =>
+        {
+            m.color = new Color(0.86f, 0.57f, 0.45f, 1f);
+            m.SetFloat("_Glossiness", 0.08f);
+        });
+        var pillowCreamMat = SaveMaterial("AfterglowPillowCream", std, m =>
+        {
+            m.color = new Color(0.84f, 0.80f, 0.76f, 1f);
+            m.SetFloat("_Glossiness", 0.08f);
+        });
+        var woodMat = SaveMaterial("AfterglowWoodDark", std, m =>
+        {
+            m.color = new Color(0.13f, 0.09f, 0.07f, 1f);
+            m.SetFloat("_Glossiness", 0.35f);
+        });
+        var beanbagMat = SaveMaterial("AfterglowBeanbagFabric", std, m =>
+        {
+            m.color = new Color(0.46f, 0.27f, 0.28f, 1f);
+            m.SetFloat("_Glossiness", 0.05f);
+        });
+        var rugMat = SaveMaterial("AfterglowLoungeRug", std, m =>
+        {
+            m.color = new Color(0.13f, 0.11f, 0.17f, 1f);
+            m.SetFloat("_Glossiness", 0.04f);
+        });
+
+        var lounge = new GameObject("Afterglow Lounge");
+
+        // Soft warm cinema rug
+        var rug = LoungePart(lounge.transform, "Lounge Rug", PrimitiveType.Cube,
+            new Vector3(0f, 0.008f, 0.35f), new Vector3(4.8f, 0.016f, 3.2f), Quaternion.identity, rugMat, false);
+
+        // Warm overhead lounge glow
+        var glowGo = new GameObject("Lounge Warm Light", typeof(Light));
+        glowGo.transform.SetParent(lounge.transform, false);
+        glowGo.transform.localPosition = new Vector3(0f, 2.7f, -0.4f);
+        var glow = glowGo.GetComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(1.0f, 0.83f, 0.70f, 1f);
+        glow.range = 8.5f;
+        glow.intensity = 0.75f;
+
+        // Two 2-seater couches with VRCStation seats
+        BuildCouch(lounge.transform, "Main Couch", new Vector3(0f, 0f, -1.65f), 0f,
+            couchMat, cushionMat, woodMat, pillowPeachMat, pillowCreamMat);
+        BuildCouch(lounge.transform, "Side Couch", new Vector3(-2.55f, 0f, -0.35f), 34f,
+            couchMat, cushionMat, woodMat, pillowCreamMat, pillowPeachMat);
+
+        // Big comfy beanbag chair up front on the right
+        BuildBeanbag(lounge.transform, "Big Beanbag Chair", new Vector3(2.10f, 0f, 0.20f), -32f, beanbagMat);
+    }
+
+    static GameObject LoungePart(Transform parent, string name, PrimitiveType shape,
+        Vector3 pos, Vector3 scale, Quaternion rot, Material mat, bool keepCollider = true)
+    {
+        var go = GameObject.CreatePrimitive(shape);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localRotation = rot;
+        go.transform.localScale = scale;
+        var rend = go.GetComponent<Renderer>();
+        if (rend != null && mat != null) rend.sharedMaterial = mat;
+        if (!keepCollider)
+        {
+            var col = go.GetComponent<Collider>();
+            if (col != null) UnityEngine.Object.DestroyImmediate(col);
+        }
+        return go;
+    }
+
+    static void AddSeatStation(Transform parent, string name, Vector3 seatPos, Vector3 exitPos, Vector3 colliderSize)
+    {
+        var seat = new GameObject(name);
+        seat.transform.SetParent(parent, false);
+        seat.transform.localPosition = seatPos;
+        var box = seat.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        box.size = colliderSize;
+
+        var enter = new GameObject("Enter").transform;
+        enter.SetParent(seat.transform, false);
+        enter.localPosition = Vector3.zero;
+        enter.localRotation = Quaternion.identity;
+
+        var exit = new GameObject("Exit").transform;
+        exit.SetParent(seat.transform, false);
+        exit.localPosition = exitPos - seatPos;
+        exit.localRotation = Quaternion.identity;
+
+        var station = seat.AddComponent<VRCStation>();
+        station.stationEnterPlayerLocation = enter;
+        station.stationExitPlayerLocation = exit;
+        station.canUseStationFromStation = true;
+        station.disableStationExit = false;
+    }
+
+    static void BuildCouch(Transform parent, string name, Vector3 pos, float yawDeg,
+        Material frameMat, Material cushionMat, Material woodMat, Material pillowA, Material pillowB)
+    {
+        var root = new GameObject(name).transform;
+        root.SetParent(parent, false);
+        root.localPosition = pos;
+        root.localRotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+        // Wooden legs
+        float[] lx = { -0.96f, 0.96f };
+        float[] lz = { -0.34f, 0.34f };
+        for (int i = 0; i < 2; i++)
+            for (int j = 0; j < 2; j++)
+                LoungePart(root, "Leg", PrimitiveType.Cylinder,
+                    new Vector3(lx[i], 0.06f, lz[j]), new Vector3(0.06f, 0.06f, 0.06f), Quaternion.identity, woodMat, false);
+
+        // Base frame & backrest & armrests
+        LoungePart(root, "Base", PrimitiveType.Cube, new Vector3(0f, 0.21f, 0f), new Vector3(2.16f, 0.18f, 0.88f), Quaternion.identity, frameMat);
+        LoungePart(root, "Backrest", PrimitiveType.Cube, new Vector3(0f, 0.56f, -0.34f), new Vector3(2.16f, 0.56f, 0.20f), Quaternion.Euler(-8f, 0f, 0f), frameMat);
+        LoungePart(root, "Arm Left", PrimitiveType.Cube, new Vector3(-0.98f, 0.43f, 0.02f), new Vector3(0.20f, 0.34f, 0.84f), Quaternion.identity, frameMat);
+        LoungePart(root, "Arm Right", PrimitiveType.Cube, new Vector3(0.98f, 0.43f, 0.02f), new Vector3(0.20f, 0.34f, 0.84f), Quaternion.identity, frameMat);
+
+        // Two plush seat cushions + two back cushions
+        LoungePart(root, "Seat Cushion L", PrimitiveType.Cube, new Vector3(-0.44f, 0.36f, 0.06f), new Vector3(0.84f, 0.14f, 0.68f), Quaternion.identity, cushionMat);
+        LoungePart(root, "Seat Cushion R", PrimitiveType.Cube, new Vector3(0.44f, 0.36f, 0.06f), new Vector3(0.84f, 0.14f, 0.68f), Quaternion.identity, cushionMat);
+        LoungePart(root, "Back Cushion L", PrimitiveType.Cube, new Vector3(-0.44f, 0.62f, -0.21f), new Vector3(0.82f, 0.36f, 0.14f), Quaternion.Euler(-12f, 0f, 0f), cushionMat, false);
+        LoungePart(root, "Back Cushion R", PrimitiveType.Cube, new Vector3(0.44f, 0.62f, -0.21f), new Vector3(0.82f, 0.36f, 0.14f), Quaternion.Euler(-12f, 0f, 0f), cushionMat, false);
+
+        // Throw pillows
+        LoungePart(root, "Pillow L", PrimitiveType.Cube, new Vector3(-0.74f, 0.54f, -0.06f), new Vector3(0.30f, 0.30f, 0.11f), Quaternion.Euler(-14f, 22f, 12f), pillowA, false);
+        LoungePart(root, "Pillow R", PrimitiveType.Cube, new Vector3(0.74f, 0.54f, -0.06f), new Vector3(0.30f, 0.30f, 0.11f), Quaternion.Euler(-14f, -24f, -10f), pillowB, false);
+
+        // Two interactive VRChat seats
+        AddSeatStation(root, "Seat Left", new Vector3(-0.44f, 0.43f, 0.08f), new Vector3(-0.44f, 0.05f, 0.78f), new Vector3(0.76f, 0.24f, 0.62f));
+        AddSeatStation(root, "Seat Right", new Vector3(0.44f, 0.43f, 0.08f), new Vector3(0.44f, 0.05f, 0.78f), new Vector3(0.76f, 0.24f, 0.62f));
+    }
+
+    static void BuildBeanbag(Transform parent, string name, Vector3 pos, float yawDeg, Material mat)
+    {
+        var root = new GameObject(name).transform;
+        root.SetParent(parent, false);
+        root.localPosition = pos;
+        root.localRotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+        // Wide slouchy beanbag base + plush back bolster
+        LoungePart(root, "Beanbag Body", PrimitiveType.Sphere, new Vector3(0f, 0.28f, 0.02f), new Vector3(1.22f, 0.58f, 1.24f), Quaternion.identity, mat);
+        LoungePart(root, "Beanbag Back", PrimitiveType.Sphere, new Vector3(0f, 0.50f, -0.32f), new Vector3(0.96f, 0.68f, 0.64f), Quaternion.Euler(-18f, 0f, 0f), mat, false);
+
+        AddSeatStation(root, "Beanbag Seat", new Vector3(0f, 0.36f, 0.10f), new Vector3(0f, 0.05f, 0.88f), new Vector3(0.95f, 0.34f, 0.90f));
     }
 }

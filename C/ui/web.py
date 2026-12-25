@@ -168,6 +168,9 @@ def create_http_server(session):
             if path == "/app.js":
                 return self._send(200, (ui_dir / "host.js").read_bytes(), "application/javascript; charset=utf-8")
             if path == "/favicon.ico":
+                ico = ui_dir / "afterglow.ico"
+                if ico.is_file():
+                    return self._send(200, ico.read_bytes(), "image/x-icon")
                 return self._send(204, b"", "image/x-icon")
             if path == "/api/state":
                 if not self._token_ok():

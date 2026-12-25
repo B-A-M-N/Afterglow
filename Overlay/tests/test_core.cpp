@@ -6,13 +6,13 @@
 // tracking loss, lock, reset, and file boundaries.
 //
 // Build and run:
-//   g++ -std=c++17 -O2 -Wall -Wextra -I src/core tests/test_core.cpp -o test_core
+//   g++ -std=c++17 -O2 -Wall -Wextra -I src tests/test_core.cpp -o test_core
 //   ./test_core
-#include "Math.h"
-#include "FrameMailbox.h"
-#include "Panel.h"
-#include "Interaction.h"
-#include "MediaScope.h"
+#include "core/Math.h"
+#include "core/FrameMailbox.h"
+#include "core/Panel.h"
+#include "core/Interaction.h"
+#include "core/MediaScope.h"
 
 #include <cmath>
 #include <cstdio>

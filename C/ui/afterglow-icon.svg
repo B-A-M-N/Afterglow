@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="agGlow" cx="50%" cy="78%" r="72%">
+      <stop offset="0%" stop-color="#ffab87" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#1e1729" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#16121d" stop-opacity="1"/>
+    </radialGradient>
+    <mask id="agMoon">
+      <rect width="128" height="128" fill="white"/>
+      <circle cx="77.4" cy="53.1" r="31.4" fill="black"/>
+    </mask>
+  </defs>
+  <rect x="5" y="5" width="118" height="118" rx="28" fill="#16121d"/>
+  <rect x="5" y="5" width="118" height="118" rx="28" fill="url(#agGlow)" stroke="#ffe0c8" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="62.7" cy="65.3" r="36.5" fill="#ffc194" mask="url(#agMoon)"/>
+</svg>

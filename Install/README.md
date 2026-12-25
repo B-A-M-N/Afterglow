@@ -2,15 +2,16 @@
 
 ## Windows Per-User Installer (`Afterglow-Setup-x64.exe`)
 
-Built on a Windows 10/11 x64 runner with **Inno Setup 6** (`ISCC.exe`):
+Built on a Windows 10/11 x64 runner with **Inno Setup 6** (`ISCC.exe`) and **VS 2022 Build Tools (`VCTools`)**:
 
 1. Extract a verified `Afterglow-Kit.zip` into `build/kit-stage/Afterglow/`.
-2. *(Optional for zero-prerequisite offline install)* Place a reviewed CPython 3.11 x64 runtime in `build/kit-stage/Afterglow/python-runtime/` and a vetted FFmpeg build (with `libx264`, `aac`, `vp8`, `opus` + license notices) in `build/kit-stage/Afterglow/bin/ffmpeg.exe`.
-3. Compile the installer:
+2. *(Optional for zero-prerequisite offline install)* Place a reviewed CPython 3.11+ x64 runtime in `build/kit-stage/Afterglow/python-runtime/` and a vetted FFmpeg build (with `libx264`, `aac`, `vp8`, `opus` + license notices) in `build/kit-stage/Afterglow/bin/ffmpeg.exe`.
+3. *(Optional SteamVR Overlay component)* Configure & build `Overlay/` with OpenVR + CEF 150 (`cmake -S Overlay -B Overlay/build-win -G "Visual Studio 17 2022" -A x64 -DOPENVR_SDK_DIR=C:/OpenVR -DCEF_ROOT=C:/cef && cmake --build Overlay/build-win --config Release`) and copy `Overlay\build-win\Release\*` into `build/overlay-stage/`. When present, `Afterglow-Setup.iss` enables the **SteamVR Private Overlay** component and creates its Start Menu shortcut (`Afterglow SteamVR Overlay`).
+4. Compile the installer (uses branded `C\ui\afterglow.ico` and `Install\afterglow-wizard*.bmp`):
    ```powershell
    ISCC.exe Install\Afterglow-Setup.iss
    ```
-4. Sign `dist\windows-installer\Afterglow-Setup-x64.exe` with Authenticode and record its SHA-256 alongside `Afterglow-Kit.zip`.
+5. Record the SHA-256 of `dist\windows-installer\Afterglow-Setup-x64.exe` alongside `Afterglow-Kit.zip` (and Authenticode-sign before public distribution).
 
 Upgrades and uninstall preserve `~/Videos/Afterglow`, user `companion.json`, and Windows Credential Manager entries.
 

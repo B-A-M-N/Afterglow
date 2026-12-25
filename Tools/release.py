@@ -84,6 +84,8 @@ USER_FILES = (
     "C/ui/host.html",
     "C/ui/host.css",
     "C/ui/host.js",
+    "C/ui/afterglow.ico",
+    "C/ui/afterglow-icon.svg",
     "Start-Afterglow-Windows.cmd",
     "Start-Afterglow-Linux.sh",
     "Start-Afterglow-Mac.command",
@@ -115,6 +117,7 @@ DEV_FILES = (
     "TESTING.md",
     "Tools/release.py",
     "Tools/make_ui_assets.py",
+    "Tools/make_brand_assets.py",
     "Tools/release_test.py",
     "Tools/release_check.py",
     "Tools/unity_gate.py",
@@ -173,6 +176,8 @@ DEV_FILES = (
     "Overlay/tests/test_core.cpp",
     "Install/Afterglow-Setup.iss",
     "Install/provision-windows.ps1",
+    "Install/afterglow-wizard.bmp",
+    "Install/afterglow-wizard-small.bmp",
     "Install/README.md",
 )
 

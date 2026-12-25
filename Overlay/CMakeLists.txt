@@ -21,7 +21,7 @@ option(AG_BUILD_OVERLAY "Build the Windows SteamVR overlay" ON)
 # ---- portable core --------------------------------------------------------
 
 add_library(ag_core INTERFACE)
-target_include_directories(ag_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
+target_include_directories(ag_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 enable_testing()
 

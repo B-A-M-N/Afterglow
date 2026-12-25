@@ -93,6 +93,9 @@ if [ "$(uname -s)" = "Linux" ]; then
             printf 'Name=Afterglow Host\n'
             printf 'Comment=Share a video or web player to your VRChat room\n'
             printf 'Exec=bash "%s/Start-Afterglow-Linux.sh"\n' "$HERE"
+            if [ -f "$HERE/C/ui/afterglow-icon.svg" ]; then
+                printf 'Icon=%s/C/ui/afterglow-icon.svg\n' "$HERE"
+            fi
             printf 'WorkingDirectory=%s\n' "$HERE"
             printf 'Terminal=false\n'
             printf 'Categories=AudioVideo;Player;Network;\n'

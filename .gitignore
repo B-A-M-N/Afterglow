@@ -28,3 +28,6 @@ companion.json
 *.pem
 *.pfx
 *.p12
+
+# Local client test workspace
+client-test/

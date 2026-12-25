@@ -180,6 +180,12 @@ def create_http_server(session):
 
         def do_POST(self):
             if not self._host_ok() or not self._origin_ok() or not self._token_ok():
+                try:
+                    pending = int(self.headers.get("Content-Length") or 0)
+                    if 0 < pending <= MAX_JSON_BODY:
+                        self.rfile.read(pending)
+                except (ValueError, OSError):
+                    pass
                 return self._json(403, {"ok": False, "error": "Forbidden."})
             split = urllib.parse.urlsplit(self.path)
             path = split.path

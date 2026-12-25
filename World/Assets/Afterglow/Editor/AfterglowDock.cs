@@ -29,9 +29,9 @@ public static partial class AfterglowBuilder
     {
         var dock = Panel(stage, "Cinema dock", 1190, 130, new Vector3(0f, bottom - .18f, -.09f));
 
-        // ---- Frosted transport bar -----------------------------------------
-        var bar = Rect(dock, "Transport bar", 0, 1190, 76);
-        bar.anchoredPosition = new Vector2(0, DockBarY);
+        // ---- Unified frosted dock glass (covers both progress row and transport bar) ----
+        var bar = Rect(dock, "Transport bar", 0, 1190, 130);
+        bar.anchoredPosition = new Vector2(0, 0);
         Rounded(bar.gameObject.AddComponent<Image>(), Color.white, false, StyleGlass);
 
         // ---- Left: transport and volume -----------------------------------

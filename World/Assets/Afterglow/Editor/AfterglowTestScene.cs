@@ -72,6 +72,16 @@ public static partial class AfterglowBuilder
             ground.name = "Test floor";
             ground.transform.localScale = new Vector3(12f, .2f, 12f);
             ground.transform.position = new Vector3(0f, -.1f, 0f);
+            var floorRenderer = ground.GetComponent<Renderer>();
+            if (floorRenderer != null)
+            {
+                var floorMat = SaveMaterial("AfterglowTestFloor", Shader.Find("Standard"), m =>
+                {
+                    m.color = new Color(0.10f, 0.095f, 0.14f, 1f);
+                    m.SetFloat("_Glossiness", 0.15f);
+                });
+                floorRenderer.sharedMaterial = floorMat;
+            }
             var light = new GameObject("Test light", typeof(Light));
             light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
             light.GetComponent<Light>().type = LightType.Directional;

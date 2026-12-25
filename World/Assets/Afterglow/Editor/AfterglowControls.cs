@@ -146,10 +146,10 @@ public static partial class AfterglowBuilder
         view.sourceStatus.fontSizeMin = 15;
         view.sourceStatus.fontSizeMax = 22;
         view.sourceStatus.color = Muted;
-        Option(panel, target, font, "Prev", nameof(AfterglowView.SourcesBack), -420, -402, 160, ToneNormal, 52, "prev");
-        view.sourcePage = Caption(panel, font, "", -214, -402, 200, 44, 24);
+        Option(panel, target, font, "Prev", nameof(AfterglowView.SourcesBack), -420, -406, 160, ToneNormal, 52, "prev");
+        view.sourcePage = Caption(panel, font, "", -214, -406, 200, 44, 24);
         view.sourcePage.alignment = TextAlignmentOptions.Center;
-        Option(panel, target, font, "Next", nameof(AfterglowView.SourcesNext), -8, -402, 160, ToneNormal, 52, "next");
+        Option(panel, target, font, "Next", nameof(AfterglowView.SourcesNext), -8, -406, 160, ToneNormal, 52, "next");
 
         // Hidden from non-hosts so guests never see misleading submit buttons.
         // All controls stay active in the saved scene; AfterglowView.Start()

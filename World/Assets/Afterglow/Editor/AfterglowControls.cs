@@ -48,7 +48,7 @@ public static partial class AfterglowBuilder
     {
         var panel = Panel(stage, "Link and cast", 1080, 880, new Vector3(0, .10f, -.19f));
         view.catalogPanel = panel.gameObject;
-        Rounded(panel.gameObject.AddComponent<Image>(), Color.white, true, StyleDrawer);
+        Rounded(panel.gameObject.AddComponent<Image>(), new Color32(20, 18, 30, 255), true, StyleDrawer);
         view.drawerGroup = panel.gameObject.AddComponent<CanvasGroup>();
 
         // ---- Header ------------------------------------------------------

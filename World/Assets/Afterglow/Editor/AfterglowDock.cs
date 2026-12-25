@@ -32,7 +32,7 @@ public static partial class AfterglowBuilder
         // ---- Unified frosted dock glass (covers both progress row and transport bar) ----
         var bar = Rect(dock, "Transport bar", 0, 1190, 130);
         bar.anchoredPosition = new Vector2(0, 0);
-        Rounded(bar.gameObject.AddComponent<Image>(), Color.white, false, StyleGlass);
+        Rounded(bar.gameObject.AddComponent<Image>(), new Color32(20, 18, 30, 255), false, StyleGlass);
 
         // ---- Left: transport and volume -----------------------------------
         var playLabel = Option(dock, target, font, "", nameof(AfterglowView.TogglePause), -547, DockBarY, 60, ToneAccent, 60, "pause");
@@ -103,7 +103,7 @@ public static partial class AfterglowBuilder
     static void MakeSettings(AfterglowView view, UdonBehaviour target, TMP_FontAsset font, Transform stage, float bottom)
     {
         var panel = Panel(stage, "Settings", 300, 260, new Vector3(0.706f, bottom + .24f, -.12f));
-        Rounded(panel.gameObject.AddComponent<Image>(), Color.white, true, StyleGlass);
+        Rounded(panel.gameObject.AddComponent<Image>(), new Color32(20, 18, 30, 255), true, StyleGlass);
         view.settingsGroup = panel.gameObject.AddComponent<CanvasGroup>();
         view.settingsPanel = panel.gameObject;
         view.gestureLabel = Option(panel, target, font, "Hand summon", nameof(AfterglowView.ToggleHands), 0, 76, 260, ToneNormal, 60, "hand");
@@ -209,7 +209,7 @@ public static partial class AfterglowBuilder
         bezelRect.localScale = Vector3.one * bezelPixel;
         bezelRect.localPosition = Vector3.zero;
         bezelRect.gameObject.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        Rounded(bezelRect.gameObject.AddComponent<Image>(), Color.white, false, StyleGlass);
+        Rounded(bezelRect.gameObject.AddComponent<Image>(), new Color32(20, 18, 30, 255), false, StyleGlass);
 
         // Standby: dark warm cinema in place of a bright empty video texture.
         var idle = Child(parent, "Idle screen");

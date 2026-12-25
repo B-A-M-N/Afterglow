@@ -2319,9 +2319,46 @@ class WebHostBehaviorTests(unittest.TestCase):
             from pathlib import Path
             self.assertEqual(Path(library, "dropped.webm").read_bytes(), b"webm-data")
             # Unauthenticated upload is rejected before touching disk.
-            self.assertEqual(
-                req("POST", "/api/upload?filename=nope.mp4", body=b"x", token=None)[0], 403)
+            st_noauth, hdrs_noauth, _ = req("POST", "/api/upload?filename=nope.mp4", body=b"x", token=None)
+            self.assertEqual(st_noauth, 403)
+            self.assertEqual(hdrs_noauth.get("Connection", "").lower(), "close")
             self.assertFalse(os.path.exists(os.path.join(library, "nope.mp4")))
+
+            # Incomplete unauthorized body times out quickly (~0.5s) and returns 403 without hanging.
+            import socket
+            s = socket.create_connection(("127.0.0.1", session.port), timeout=5)
+            try:
+                s.sendall(
+                    f"POST /api/upload?filename=partial.mp4 HTTP/1.1\r\n"
+                    f"Host: 127.0.0.1:{session.port}\r\n"
+                    f"Content-Length: 16\r\n\r\nx".encode("ascii")
+                )
+                t0 = time.monotonic()
+                raw_resp = s.recv(4096)
+                elapsed = time.monotonic() - t0
+                self.assertIn(b"403", raw_resp)
+                self.assertLess(elapsed, 3.0)
+            finally:
+                s.close()
+            self.assertFalse(os.path.exists(os.path.join(library, "partial.mp4")))
+
+            # Oversized unauthorized upload is rejected without draining unbounded bytes.
+            s2 = socket.create_connection(("127.0.0.1", session.port), timeout=5)
+            try:
+                s2.sendall(
+                    f"POST /api/upload?filename=huge.mp4 HTTP/1.1\r\n"
+                    f"Host: 127.0.0.1:{session.port}\r\n"
+                    f"Content-Length: 10000000\r\n\r\n".encode("ascii")
+                )
+                raw_resp2 = s2.recv(4096)
+                self.assertIn(b"403", raw_resp2)
+            finally:
+                s2.close()
+            self.assertFalse(os.path.exists(os.path.join(library, "huge.mp4")))
+
+            # Subsequent valid authenticated request still succeeds.
+            st_ok, _, _ = req("GET", "/api/state")
+            self.assertEqual(st_ok, 200)
 
     def test_onboarding_refuses_cast_before_setup_and_stores_secrets_only_in_keyring(self):
         import json as jsonlib, os, tempfile

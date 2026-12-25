@@ -112,6 +112,8 @@ def create_http_server(session):
                 # unread request bytes cannot desynchronize the next request.
                 self.close_connection = True
             self.send_response(code)
+            if code >= 400:
+                self.send_header("Connection", "close")
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
@@ -183,7 +185,12 @@ def create_http_server(session):
                 try:
                     pending = int(self.headers.get("Content-Length") or 0)
                     if 0 < pending <= MAX_JSON_BODY:
-                        self.rfile.read(pending)
+                        old_timeout = self.connection.gettimeout()
+                        try:
+                            self.connection.settimeout(0.5)
+                            self.rfile.read(pending)
+                        finally:
+                            self.connection.settimeout(old_timeout)
                 except (ValueError, OSError):
                     pass
                 return self._json(403, {"ok": False, "error": "Forbidden."})

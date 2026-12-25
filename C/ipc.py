@@ -8,8 +8,8 @@ Transport:
 
   * Linux and macOS: a Unix domain socket in a private directory. No TCP port is
     opened anywhere, because opening one is an exposure even on loopback.
-  * Windows: a named pipe. Implemented, but not exercised on this host, and the
-    module says so rather than implying it has been tested.
+  * Windows: a named pipe with a current-user-only SDDL DACL and per-run token
+    authentication.
 
 Authentication: the server generates a token per run, writes it to a file mode
 0600 in the same private directory, and refuses any connection that does not
@@ -107,6 +107,8 @@ class ControlServer:
         self._socket: Optional[socket.socket] = None
         self._thread: Optional[threading.Thread] = None
         self._stopping = threading.Event()
+        self._ready = threading.Event()
+        self._start_error: Optional[Exception] = None
         self.connections = 0
         self.refused = 0
 
@@ -114,8 +116,14 @@ class ControlServer:
 
     def start(self) -> str:
         if sys.platform == "win32":
-            self._thread = threading.Thread(target=self._pipes,daemon=True)
+            self._ready.clear()
+            self._start_error = None
+            self._thread = threading.Thread(target=self._pipes, daemon=True,
+                                            name="afterglow-control")
             self._thread.start()
+            self._ready.wait(timeout=3.0)
+            if self._start_error is not None:
+                raise IpcError("failed to start control pipe: %s" % self._start_error)
             return _pipe_path(self.directory)
         if os.path.exists(self.path):
             os.unlink(self.path)
@@ -150,40 +158,76 @@ class ControlServer:
     # ---------------------------------------------------------------- serving
 
     def _pipes(self):
-        import win32pipe as pipe, win32file as wf, win32security as sec, pywintypes
+        import win32api, win32pipe as pipe, win32file as wf, win32security as sec, pywintypes
         # Only the current user may open this local, non-inheritable pipe.
-        tok=sec.OpenProcessToken(__import__("win32api").GetCurrentProcess(),8)
-        sid=sec.ConvertSidToStringSid(sec.GetTokenInformation(tok,sec.TokenUser)[0])
-        attrs=pywintypes.SECURITY_ATTRIBUTES()
-        attrs.SECURITY_DESCRIPTOR=sec.ConvertStringSecurityDescriptorToSecurityDescriptor(
-            "D:P(A;;GA;;;"+sid+")",sec.SDDL_REVISION_1)
-        while not self._stopping.is_set():
-            handle=pipe.CreateNamedPipe(_pipe_path(self.directory),pipe.PIPE_ACCESS_DUPLEX | 0x80000,
-                pipe.PIPE_TYPE_MESSAGE|pipe.PIPE_READMODE_MESSAGE|pipe.PIPE_NOWAIT|8,
-                1,MAX_MESSAGE,MAX_MESSAGE,500,attrs)
+        try:
+            tok = sec.OpenProcessToken(win32api.GetCurrentProcess(), 8)
             try:
-                while not self._stopping.wait(.025):
+                sid = sec.ConvertSidToStringSid(sec.GetTokenInformation(tok, sec.TokenUser)[0])
+            finally:
+                win32api.CloseHandle(tok)
+            attrs = pywintypes.SECURITY_ATTRIBUTES()
+            attrs.SECURITY_DESCRIPTOR = sec.ConvertStringSecurityDescriptorToSecurityDescriptor(
+                "D:P(A;;GA;;;" + sid + ")", sec.SDDL_REVISION_1)
+        except Exception as exc:
+            self._start_error = exc
+            self._ready.set()
+            return
+        while not self._stopping.is_set():
+            try:
+                handle = pipe.CreateNamedPipe(
+                    _pipe_path(self.directory),
+                    pipe.PIPE_ACCESS_DUPLEX | 0x80000,
+                    pipe.PIPE_TYPE_MESSAGE | pipe.PIPE_READMODE_MESSAGE | pipe.PIPE_NOWAIT | 8,
+                    1, MAX_MESSAGE, MAX_MESSAGE, 500, attrs)
+            except Exception as exc:
+                if not self._ready.is_set():
+                    self._start_error = exc
+                    self._ready.set()
+                return
+            if not self._ready.is_set():
+                self._ready.set()
+            try:
+                while not self._stopping.is_set():
                     try:
-                        pipe.ConnectNamedPipe(handle,None)
+                        pipe.ConnectNamedPipe(handle, None)
                         break
                     except pywintypes.error as e:
-                        if e.winerror==535: break
-                        if e.winerror!=536: raise
-                if self._stopping.is_set(): return
-                request=_win_read(handle)
-                if not hmac.compare_digest(str(request.pop("token","")),self.token):
-                    self.refused+=1
-                    wf.WriteFile(handle,b'{"ok":false}')
+                        if e.winerror == 535:  # ERROR_PIPE_CONNECTED
+                            break
+                        if e.winerror != 536:  # ERROR_PIPE_LISTENING
+                            raise
+                    self._stopping.wait(0.015)
+                if self._stopping.is_set():
+                    return
+                self.connections += 1
+                request = _win_read(handle)
+                if not hmac.compare_digest(str(request.pop("token", "")), self.token):
+                    self.refused += 1
+                    wf.WriteFile(handle, b'{"ok":false,"error":"not authorised"}')
                 else:
-                    reply=self.handler(request.get("command",""),request)
-                    data=json.dumps({"ok":True,"result":reply}).encode()
-                    if len(data)<=MAX_MESSAGE:
-                        wf.WriteFile(handle,data)
-                _win_read(handle,1)
-            except (OSError,ValueError,pywintypes.error,IpcError):
+                    try:
+                        reply = self.handler(request.get("command", ""), request)
+                    except Exception as exc:  # noqa: BLE001 - reported, not crashed
+                        err = json.dumps({"ok": False, "error": str(exc)}).encode("utf-8")
+                        wf.WriteFile(handle, err[:MAX_MESSAGE])
+                    else:
+                        data = json.dumps({"ok": True, "result": reply}).encode("utf-8")
+                        if len(data) <= MAX_MESSAGE:
+                            wf.WriteFile(handle, data)
+                        else:
+                            wf.WriteFile(handle, b'{"ok":false,"error":"response too large"}')
+                try:
+                    _win_read(handle, 1)
+                except (OSError, ValueError, pywintypes.error, IpcError):
+                    pass
+            except (OSError, ValueError, pywintypes.error, IpcError):
                 pass
             finally:
-                wf.CloseHandle(handle)
+                try:
+                    wf.CloseHandle(handle)
+                except (OSError, pywintypes.error):
+                    pass
 
     def _serve(self) -> None:
         while not self._stopping.is_set():
@@ -356,19 +400,44 @@ def _win_read(handle, seconds=5):
 
 
 def _win_call(directory, command, arguments):
-    import win32pipe, win32file as wf
-    path=_pipe_path(directory)
-    win32pipe.WaitNamedPipe(path,3000)
-    handle=wf.CreateFile(path,wf.GENERIC_READ|wf.GENERIC_WRITE,0,None,wf.OPEN_EXISTING,0,None)
+    import time, win32pipe, win32file as wf, pywintypes
+    path = _pipe_path(directory)
+    token = read_token(directory)
+    deadline = time.monotonic() + 0.6
+    handle = None
+    last_exc = None
+    while True:
+        try:
+            win32pipe.WaitNamedPipe(path, 500)
+            handle = wf.CreateFile(
+                path, wf.GENERIC_READ | wf.GENERIC_WRITE, 0, None,
+                wf.OPEN_EXISTING, 0, None)
+            break
+        except pywintypes.error as exc:
+            last_exc = exc
+            if exc.winerror in (2, 231) and time.monotonic() < deadline:
+                time.sleep(0.025)
+                continue
+            raise IpcError("the control channel is not reachable: %s" % exc)
+        except OSError as exc:
+            raise IpcError("the control channel is not reachable: %s" % exc)
     try:
-        body=json.dumps(dict(arguments,command=command,token=read_token(directory))).encode()
-        if len(body)>MAX_MESSAGE:
+        body = json.dumps(dict(arguments, command=command, token=token)).encode("utf-8")
+        if len(body) > MAX_MESSAGE:
             raise IpcError("Message too long")
-        wf.WriteFile(handle,body)
-        response=_win_read(handle)
-        wf.WriteFile(handle,b'{}')
+        wf.WriteFile(handle, body)
+        response = _win_read(handle)
+        try:
+            wf.WriteFile(handle, b"{}")
+        except (OSError, pywintypes.error):
+            pass
         if not response.get("ok"):
-            raise IpcError("Request refused")
-        return response.get("result",{})
+            raise IpcError(str(response.get("error") or "refused"))
+        return response.get("result") or {}
+    except (OSError, pywintypes.error) as exc:
+        raise IpcError("the control channel failed: %s" % exc)
     finally:
-        wf.CloseHandle(handle)
+        try:
+            wf.CloseHandle(handle)
+        except (OSError, pywintypes.error):
+            pass

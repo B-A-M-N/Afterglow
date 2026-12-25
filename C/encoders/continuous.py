@@ -13,6 +13,27 @@ def number(s):
     return int(str(s).replace("k", "000").replace("M", "000000"))
 
 
+class _PipeReader:
+    """Non-seekable wrapper so PyAV never invokes seek() on a Windows pipe."""
+    def __init__(self, stream):
+        self._stream = stream
+
+    def read(self, size=-1):
+        return self._stream.read(size)
+
+
+class _PipeWriter:
+    """Non-seekable writer wrapper so PyAV never invokes seek() on a Windows pipe."""
+    def __init__(self, stream):
+        self._stream = stream
+
+    def write(self, data):
+        return self._stream.write(data)
+
+    def flush(self):
+        return self._stream.flush()
+
+
 class Decoder:
     """Bounded A/V pairs. Only this decoder can write to its own private queues."""
     def __init__(self, src, c):
@@ -56,7 +77,7 @@ class Decoder:
     def _decode(self):
         import av
         try:
-            with av.open(self.process.stdout, format="nut", options={"analyzeduration":"1","probesize":"32768"}) as reader:
+            with av.open(_PipeReader(self.process.stdout), format="nut", options={"analyzeduration":"1","probesize":"32768"}) as reader:
                 have_audio = bool(reader.streams.audio)
                 videos, pcm = [], bytearray()
                 size = 48000 // self.fps * 4
@@ -169,7 +190,7 @@ class ContinuousEncoder:
         import numpy as np
         c = self.config
         try:
-            with os.fdopen(writer, "wb", buffering=0) as fd, av.open(fd, "w", format="flv", options={"flush_packets":"1"}) as mux:
+            with os.fdopen(writer, "wb", buffering=0) as fd, av.open(_PipeWriter(fd), "w", format="flv", options={"flush_packets":"1"}) as mux:
                 vs = mux.add_stream("libx264", rate=c.fps)
                 vs.width, vs.height = c.width, c.height
                 vs.pix_fmt = "yuv420p"

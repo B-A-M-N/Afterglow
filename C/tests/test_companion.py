@@ -3,6 +3,7 @@
 Run:  python3 -m unittest discover -s C/tests -v
 """
 import os
+import sys
 import time
 import unittest
 
@@ -1031,6 +1032,7 @@ class IpcTests(unittest.TestCase):
         self.assertEqual(seen, [])
         self.assertEqual(server.refused, 1)
 
+    @unittest.skipIf(sys.platform == "win32", "POSIX permission bits do not apply on Windows NTFS")
     def test_the_directory_and_token_are_private(self):
         from C.ipc import mode_of
         self._server()
@@ -1099,6 +1101,7 @@ class LifecycleTests(unittest.TestCase):
         lifecycle.request_end()
         self.assertTrue(lifecycle.ending)
 
+    @unittest.skipIf(sys.platform == "win32", "os.kill(SIGTERM) hard-kills on Windows")
     def test_sigterm_runs_the_teardown(self):
         """In a child, so the signal cannot take the test runner with it."""
         import subprocess
@@ -1117,6 +1120,45 @@ class LifecycleTests(unittest.TestCase):
         subprocess.run([_sys.executable, "-c", script], timeout=30)
         with open(os.path.join(self.dir, "teardown.txt")) as handle:
             self.assertEqual(handle.read().strip(), "SIGTERM")
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows SetConsoleCtrlHandler test")
+    def test_win32_console_ctrl_runs_teardown(self):
+        """CTRL_BREAK_EVENT in a child process group invokes SetConsoleCtrlHandler teardown."""
+        import signal
+        import subprocess
+        import sys as _sys
+        import time as _time
+        ready_file = os.path.join(self.dir, "ready.txt")
+        out_file = os.path.join(self.dir, "teardown.txt")
+        script = (
+            "import os, sys, time; sys.path.insert(0, %r)\n"
+            "from C.lifecycle import Lifecycle\n"
+            "life = Lifecycle(%r)\n"
+            "life.acquire()\n"
+            "life.install(lambda name: open(%r, 'w').write(name))\n"
+            "open(%r, 'w').write('ready')\n"
+            "end = time.monotonic() + 10\n"
+            "while time.monotonic() < end and not life.ending:\n"
+            "    time.sleep(0.05)\n"
+            "life.restore(); life.release()\n"
+        ) % (os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+             self.dir, out_file, ready_file)
+        proc = subprocess.Popen(
+            [_sys.executable, "-c", script],
+            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+        )
+        try:
+            deadline = _time.monotonic() + 10
+            while _time.monotonic() < deadline and not os.path.exists(ready_file):
+                _time.sleep(0.05)
+            self.assertTrue(os.path.exists(ready_file))
+            os.kill(proc.pid, signal.CTRL_BREAK_EVENT)
+            proc.wait(timeout=10)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+        with open(out_file) as handle:
+            self.assertEqual(handle.read().strip(), "CTRL_BREAK_EVENT")
 
 
 class PublisherLeakTests(unittest.TestCase):
@@ -2667,6 +2709,7 @@ class ConsoleBrowserLaunchTests(unittest.TestCase):
 class LauncherTests(unittest.TestCase):
     """One-click launchers bootstrap the venv and reach C.companion window."""
 
+    @unittest.skipIf(sys.platform == "win32", "POSIX launcher test")
     def test_linux_launcher_creates_desktop_entry_and_starts_companion(self):
         import os, shutil, subprocess, tempfile
         from pathlib import Path
@@ -2724,6 +2767,7 @@ class LauncherTests(unittest.TestCase):
             calls = log_file.read_text(encoding="utf-8") if log_file.exists() else ""
             self.assertIn("-m C.companion window", calls)
 
+    @unittest.skipIf(sys.platform == "win32", "POSIX launcher test")
     def test_linux_launcher_honors_afterglow_python_and_extensions(self):
         import os, subprocess, tempfile
         from pathlib import Path

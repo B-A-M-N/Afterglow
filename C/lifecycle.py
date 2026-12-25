@@ -58,6 +58,7 @@ class Lifecycle:
         try:
             if sys.platform == "win32":
                 import msvcrt
+                handle.seek(0)
                 msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
             else:
                 import fcntl

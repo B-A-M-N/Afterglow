@@ -9,25 +9,32 @@ rem resolves bundled bin\ffmpeg.exe without global PATH edits, and opens Host Co
 
 if exist "bin\ffmpeg.exe" set "AFTERGLOW_FFMPEG=%CD%\bin\ffmpeg.exe"
 
+if defined AFTERGLOW_PYTHON goto :run_with_override
+
 set "PYEXE="
 if exist "python-runtime\python.exe" set "PYEXE=%CD%\python-runtime\python.exe"
-if "%PYEXE%"=="" (
-    where py >nul 2>nul && (
-        py -3 -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" >nul 2>nul && set "PYEXE=py -3"
-    )
-)
-if "%PYEXE%"=="" (
-    where python >nul 2>nul && (
-        python -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" >nul 2>nul && set "PYEXE=python"
-    )
-)
-if "%PYEXE%"=="" (
-    echo Afterglow needs Python 3.10 or newer.
-    echo Use the Afterglow-Setup-x64.exe installer, or install Python 3.10+ from python.org with "Add python.exe to PATH".
-    pause
-    exit /b 1
-)
+if not "%PYEXE%"=="" goto :have_py
 
+where py >nul 2>nul
+if errorlevel 1 goto :try_python
+py -3 -c "import sys; sys.exit(0 if sys.version_info[0]*100+sys.version_info[1] >= 310 else 1)" >nul 2>nul
+if not errorlevel 1 set "PYEXE=py -3"
+if not "%PYEXE%"=="" goto :have_py
+
+:try_python
+where python >nul 2>nul
+if errorlevel 1 goto :no_py
+python -c "import sys; sys.exit(0 if sys.version_info[0]*100+sys.version_info[1] >= 310 else 1)" >nul 2>nul
+if not errorlevel 1 set "PYEXE=python"
+if not "%PYEXE%"=="" goto :have_py
+
+:no_py
+echo Afterglow needs Python 3.10 or newer.
+echo Use the Afterglow-Setup-x64.exe installer, or install Python 3.10+ from python.org with "Add python.exe to PATH".
+pause
+exit /b 1
+
+:have_py
 if not exist ".venv\Scripts\python.exe" (
     echo First run: creating Afterglow's private Python environment...
     %PYEXE% -m venv .venv
@@ -36,7 +43,7 @@ if not exist ".venv\Scripts\python.exe" (
 
 .venv\Scripts\python.exe -c "import av,numpy,keyring,playwright" >nul 2>nul
 if errorlevel 1 (
-    echo First run: installing Afterglow dependencies (this takes a few minutes)...
+    echo First run: installing Afterglow dependencies - this takes a few minutes...
     .venv\Scripts\python.exe -m pip install --disable-pip-version-check -r requirements.txt
     if errorlevel 1 goto :fail
 )
@@ -48,11 +55,18 @@ if errorlevel 1 (
     if errorlevel 1 goto :fail
 )
 
+set "RUNPY=.venv\Scripts\python.exe"
+goto :load_ext
+
+:run_with_override
+set "RUNPY=%AFTERGLOW_PYTHON%"
+
+:load_ext
 if exist "extensions\" (
     for /d %%D in ("extensions\*") do if exist "%%~fD\manifest.json" call :append_ext "%%~fD"
 )
 
-.venv\Scripts\python.exe -m C.companion window %*
+call "%RUNPY%" -m C.companion window %*
 if errorlevel 1 goto :fail
 exit /b 0
 

@@ -73,7 +73,12 @@ def publish(credential_fd: int, config_fd: int, spawn=None) -> int:
     try:
         import av
         av.logging.set_level(av.logging.PANIC)
-        with av.open(sys.stdin.buffer, mode="r", buffer_size=2048, options={"analyzeduration":"500000","probesize":"256000"}) as src:
+        class _PipeReader:
+            def __init__(self, stream):
+                self._stream = stream
+            def read(self, size=-1):
+                return self._stream.read(size)
+        with av.open(_PipeReader(sys.stdin.buffer), mode="r", buffer_size=2048, options={"analyzeduration":"500000","probesize":"256000"}) as src:
             opts = {"tls_verify":"1"} if push.startswith("rtmps://") else {}
             with av.open(push, "w", format=muxer, options=opts, timeout=(8, 8)) as output:
                 tracks = {st.index: output.add_stream_from_template(st) for st in src.streams}

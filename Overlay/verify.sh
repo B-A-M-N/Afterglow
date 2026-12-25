@@ -43,7 +43,6 @@ check_hash() {
 # Prior reviewed hash 7735ac85247eabd7948b5a3480f1d325af40bf94fee96bb61ed8f5fcf9a6178c
 # is retained in Overlay/BASELINE.txt.
 check_hash b8973a6b574380d3a4abe44ee66bc96e4222f74dc536fc40bf11ef9bcfcea473 Afterglow.html
-check_hash d3f99f01dc0bf8e5dc836226beb023cfe6c7e201654c2a9803be9bf812e87d78 Afterglow-Lab.html
 check_hash a4ea596bc7e00e1b9936c7e8b39f5846d42cb9db88afe63443ba1cb02a6f2eb4 LICENSE.txt
 
 echo

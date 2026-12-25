@@ -84,7 +84,7 @@ with sync_playwright() as pl:
     # A provider-shaped address is not a special route. It gets no pane, no
     # automatic submission and no request of its own: just the ordinary link
     # decision every other address gets.
-    p.fill("#url","https://vr-m.net/0/s?q=Demo"); p.wait_for_timeout(60)
+    p.fill("#url","https://streaming.example.org/watch/demo"); p.wait_for_timeout(60)
     assert p.inner_text("#urlAction")=="Open site"
     assert not p.evaluate("document.getElementById('sources').open")
     assert not p.evaluate("document.getElementById('options').open")

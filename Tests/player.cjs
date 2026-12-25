@@ -75,9 +75,9 @@ async function externalTests(){
   assert.throws(()=>parseList('<html>Error</html>'));
   for(const s of ['data:,hi','javascript:alert(1)','https://u:***@example.org/1','https://localhost/l','https://127.1/x','https://[::1]/x','https://example.com:8888/x','https://example.com/a?access_token=secret','https://example.com/a?X-Amz-Signature=s','https://example.com/a?%74oken=secret','https://example.org/a\nother','https://example.com/playlist.m3u','https://example.org/a|Cookie=abc'])
     assert.equal(publicLink(s),null,s);
-  // A provider-shaped public address is an ordinary external link. It is not
+  // A web page address is an ordinary external link. It is not
   // special-cased, and it is not listable, which is the actual protection.
-  assert(publicLink('https://vr-m.net/x'));
+  assert(publicLink('https://streaming.example.org/watch/x'));
   assert(publicLink('https://watch.hyperbeam.com/room'));
   assert.equal(listable({src:'https://watch.hyperbeam.com/room'}),false);
   assert(publicLink('https://www.youtube.com/watch?v=123'));
@@ -85,15 +85,15 @@ async function externalTests(){
   // No third-party search-by-rank path exists any more.
   assert.equal(typeof app.searchURL,'undefined');
   assert.equal(el.query,undefined);assert.equal(el.generate,undefined);assert.equal(el.token,undefined);
-  // A provider-shaped address is an ordinary link: no pane, no silent submit.
-  el.url.value='https://vr-m.net/x';el.sendLink.click();
+  // A webpage address is an ordinary link: no pane, no silent submit.
+  el.url.value='https://streaming.example.org/watch/x';el.sendLink.click();
   assert(!el.sources.open);assert(!el.options.open);assert.equal(q.length,0);
   // A world list takes explicit media forms only, so a page that merely links
   // to a video can never become a playable entry for a room.
-  assert.equal(listable({src:'https://vr-m.net/x'}),false);
+  assert.equal(listable({src:'https://streaming.example.org/watch/x'}),false);
   assert.equal(listable({src:'https://example.org/a.mp4'}),true);
   assert.equal(listable({src:'https://example.org/a.m3u8'}),true);
-  app.toggleItem({name:'page',src:'https://vr-m.net/x'});assert.equal(app.selected.length,0);
+  app.toggleItem({name:'page',src:'https://streaming.example.org/watch/x'});assert.equal(app.selected.length,0);
   el.browse.click();assert.equal(el.cards.children.length,4);
   const labels=i=>el.cards.children[i].children.map(c=>c.textContent);
   assert(!labels(0).includes('+ List'),'a page link is not listable');
